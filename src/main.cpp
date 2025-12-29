@@ -508,6 +508,10 @@ std::string getHTMLContent() {
             winner: null
         };
 
+        const winModal = document.getElementById('winModal');
+        const winMessage = document.getElementById('winMessage');
+        const playAgainBtn = document.getElementById('playAgainBtn');
+
         function updateBoard() {
             const cells = document.querySelectorAll('.cell');
             cells.forEach((cell, index) => {
@@ -530,20 +534,27 @@ std::string getHTMLContent() {
             const statusEl = document.getElementById('status');
             if (gameState.gameOver) {
                 if (gameState.winner === 0) {
-                    statusEl.textContent = "🤝 It's a Draw! 🤝";
+                    const msg = "🤝 It's a Draw! 🤝";
+                    statusEl.textContent = msg;
                     statusEl.className = 'status draw';
-                    showDrawModal();
+                    showWinModal(msg);
                 } else {
                     const playerName = gameState.winner === 1 ? 'X' : 'O';
-                    statusEl.textContent = `🎉 Player ${playerName} Wins! 🎉`;
+                    const msg = `🎉 Player ${playerName} Wins! 🎉`;
+                    statusEl.textContent = msg;
                     statusEl.className = 'status winner celebration';
                     createConfetti();
-                    showWinModal(playerName);
+                    showWinModal(msg);
                 }
             } else {
                 statusEl.textContent = `Player ${gameState.currentPlayer === 1 ? 'X' : 'O'}'s Turn`;
                 statusEl.className = `status ${gameState.currentPlayer === 1 ? 'x' : 'o'}`;
             }
+        }
+
+        function showWinModal(message) {
+            winMessage.textContent = message;
+            winModal.classList.add('show');
         }
 
         function showWinModal(playerName) {
@@ -672,6 +683,7 @@ std::string getHTMLContent() {
             gameState.currentPlayer = 1;
             gameState.gameOver = false;
             gameState.winner = null;
+            winModal.classList.remove('show');
             updateBoard();
             updateStatus();
         }
@@ -706,6 +718,7 @@ std::string getHTMLContent() {
 
         // New Game button
         document.getElementById('newGameBtn').addEventListener('click', resetGame);
+        playAgainBtn.addEventListener('click', resetGame);
 
         // Play Again button in modal
         document.getElementById('playAgainBtn').addEventListener('click', function() {
